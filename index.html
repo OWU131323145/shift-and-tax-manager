@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>学生マネー防衛くん | 統合管理システム</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>学生マネー防衛くん</h1>
+    <p class="tagline">2026年度最新税制対応：シフト・税金統合管理</p>
+
+    <div class="tabs">
+        <div class="tab active" data-target="shift">シフト逆算</div>
+        <div class="tab" data-target="calendar">カレンダー</div>
+        <div class="tab" data-target="tax">税金・ボーナス</div>
+        <div class="tab" data-target="ai">AI相談室</div>
+    </div>
+
+    <div id="shift" class="card active">
+        <h2 class="card-title">🕒 1. シフト逆算</h2>
+        <div class="section-guide">目標年収を超えないための残りシフト時間を算出します。</div>
+
+        <div class="input-group">
+            <label>目標上限額の選択 <span class="help-icon" data-help="limit">?</span></label>
+            <div class="option-group grid-4" id="limit-options">
+                <div class="option-btn" data-value="1030000">旧103万円<br><span style="font-size:10px;">(過去の参考値)</span></div>
+                <div class="option-btn selected" data-value="1060000">106万円<br><span style="font-size:10px;">(大企業の社保の壁)</span></div>
+                <div class="option-btn" data-value="1300000">130万円<br><span style="font-size:10px;">(社保・扶養の壁)</span></div>
+                <div class="option-btn" data-value="1780000" style="border-right: none;">178万円<br><span style="font-size:10px;">(新・所得税の壁)</span></div>
+            </div>
+            <input type="number" id="limitInput" value="1060000" style="display:none;">
+        </div>
+        
+        <div class="input-group">
+            <label>累計給与の入力（1月〜現在） <span class="help-icon" data-help="earned">?</span></label>
+            <div class="month-grid" id="monthInputs"></div>
+            <div class="total-display">累計収入額: <span id="currentTotalDisplay">0</span> 円</div>
+        </div>
+
+        <div class="section-guide" style="background: #fff3e0; border-color: #ffe0b2; color: #e65100; margin-top: 30px;">
+            <strong>【今後の働き方の希望】</strong><br>
+            残りの期間、どれくらいのペースで働きたいかを入力してください。
+        </div>
+
+        <div class="flex-row">
+            <div class="input-group">
+                <label>あなたの時給</label>
+                <input type="number" id="wageInput" placeholder="例: 1200">
+            </div>
+            <div class="input-group">
+                <label>1回の希望シフト時間</label>
+                <input type="number" id="hoursPerDayInput" placeholder="例: 5">
+            </div>
+        </div>
+        
+        <button class="main-btn" id="btnCalcShift">シフト目安を計算する</button>
+        
+        <div id="shiftRes" class="result-area bg-blue">
+            <div class="res-label">1ヶ月あたりの残り許容時間</div>
+            <span class="res-value" id="resHours">0 時間</span>
+            <div id="shiftBreakdown" class="shift-breakdown"></div>
+        </div>
+    </div>
+
+    <div id="calendar" class="card">
+        <h2 class="card-title">📅 2. カレンダー</h2>
+        <div class="section-guide">
+            日付を1回タップで基本時間入力、2回タップで個別修正が可能です。
+        </div>
+
+        <button class="main-btn" id="btnOcrMock" style="background: white; color: var(--primary); border: 2px solid var(--primary); margin-bottom: 15px;">
+            📸 シフト表を画像で読み込む (Beta)
+        </button>
+
+        <div class="flex-row">
+            <div class="input-group">
+                <label>時給（円）</label>
+                <input type="number" id="calWage" value="1200">
+            </div>
+            <div class="input-group">
+                <label>基本の1日の時間</label>
+                <input type="number" id="calHours" value="5" step="0.5">
+            </div>
+        </div>
+
+        <div class="calendar-wrapper">
+            <div class="calendar-header">今月の勤務予定</div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="result-area active-always bg-blue">
+            <div class="flex-row">
+                <div style="flex: 1;">
+                    <div class="res-label">勤務日数</div>
+                    <div class="res-value" id="calDays" style="font-size: 24px;">0日</div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="res-label">見込み収入</div>
+                    <div class="res-value" id="calIncome" style="font-size: 24px;">0円</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tax" class="card">
+        <h2 class="card-title">💰 3. 税金・ボーナス診断</h2>
+        <div class="section-guide">今年の所得税の合計額をもとに還付金を診断します。</div>
+
+        <div class="input-group">
+            <label>現在の働き方は？ <span class="help-icon" data-help="status">?</span></label>
+            <div class="option-group" id="status-options">
+                <div class="option-btn selected" data-status="single">1カ所のみ</div>
+                <div class="option-btn" data-status="multi" style="border-right: none;">掛け持ち・退職済み</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>今年引かれた「所得税の合計額」 <span class="help-icon" data-help="tax">?</span></label>
+            <button class="main-btn" id="btnOcrTaxMock" style="background: white; color: var(--success); border: 2px solid var(--success); margin-bottom: 10px; padding: 12px; font-size: 14px;">
+                📸 給与明細からAIで自動合計 (Beta)
+            </button>
+            <input type="number" id="taxTotalInput" placeholder="例: 12500">
+        </div>
+        
+        <button class="main-btn" id="btnCalcTax">診断結果を表示</button>
+        
+        <div id="taxRes" class="result-area">
+            <div class="res-label" id="taxStatusLabel">診断結果</div>
+            <span class="res-value" id="taxVal">0円</span>
+            <div class="res-desc" id="taxDesc"></div>
+        </div>
+    </div>
+
+    <div id="ai" class="card">
+        <h2 class="card-title">🤖 4. AI相談室</h2>
+        <div class="section-guide" style="background:#f3e5f5; border-color:#e1bee7; color:#4a148c;">
+            <strong>【2026年最新AIコンサルタント】</strong><br>
+            入力データから「178万円の壁」と「社保の壁」のバランスをAIが分析します。
+        </div>
+        <div class="input-group">
+            <input type="password" id="apiKey" placeholder="Gemini APIキーを入力 (AIzaSy...)">
+        </div>
+        
+        <button class="main-btn" id="btnAutoReport" style="background:#8e24aa; margin-bottom: 15px;">入力データからAIレポートを作成</button>
+
+        <div class="ai-chat-box" id="chatBox">
+            <div class="msg ai">こんにちは！2026年度の新しい税制についてもお答えします。</div>
+        </div>
+        <div class="flex-row">
+            <input type="text" id="chatInput" placeholder="質問を入力...">
+            <button class="main-btn" id="btnSendAi" style="flex:1; background:var(--ai-color); margin-top:0;">送信</button>
+        </div>
+    </div>
+
+    <div class="footer-note">※2026年度最新税制準拠。詳細は公式サイトをご確認ください。</div>
+</div>
+
+<div id="helpModal" class="modal">
+    <div class="modal-content"><span class="close-btn" id="closeHelp">&times;</span><div id="helpText"></div></div>
+</div>
+
+<div id="timeModal" class="modal">
+    <div class="modal-content" style="max-width: 300px; text-align: center;">
+        <h3 id="timeModalDate" style="color:var(--primary);">〇日のシフト</h3>
+        <div class="spinner-ui" style="margin: 20px 0;">
+            <button type="button" class="spin-btn minus" id="btnTimeMinus">－</button>
+            <input type="number" id="dailyTimeInput" value="5" step="0.5">
+            <button type="button" class="spin-btn plus" id="btnTimePlus">＋</button>
+        </div>
+        <div class="flex-row">
+            <button class="main-btn" id="btnSaveTime">保存</button>
+            <button class="main-btn" id="btnDeleteTime" style="background:var(--danger);">削除</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
