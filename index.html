@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -11,12 +12,12 @@
 
 <div class="app-container">
     <h1>学生マネー防衛くん</h1>
-    <p class="tagline">2026年度最新税制対応：シフト・税金統合管理</p>
+    <p class="tagline">シフト・税金・支出の統合管理シミュレーター</p>
 
     <div class="tabs">
         <div class="tab active" data-target="shift">シフト逆算</div>
         <div class="tab" data-target="calendar">カレンダー</div>
-        <div class="tab" data-target="tax">税金・ボーナス</div>
+        <div class="tab" data-target="tax">還付金診断</div>
         <div class="tab" data-target="ai">AI相談室</div>
     </div>
 
@@ -27,12 +28,20 @@
         <div class="input-group">
             <label>目標上限額の選択 <span class="help-icon" data-help="limit">?</span></label>
             <div class="option-group grid-4" id="limit-options">
-                <div class="option-btn" data-value="1030000">旧103万円<br><span style="font-size:10px;">(過去の参考値)</span></div>
-                <div class="option-btn selected" data-value="1060000">106万円<br><span style="font-size:10px;">(大企業の社保の壁)</span></div>
-                <div class="option-btn" data-value="1300000">130万円<br><span style="font-size:10px;">(社保・扶養の壁)</span></div>
-                <div class="option-btn" data-value="1780000" style="border-right: none;">178万円<br><span style="font-size:10px;">(新・所得税の壁)</span></div>
+                <div class="option-btn selected" data-value="1030000">
+                    103万円<br><span style="font-size:10px;">(従来の税・扶養の壁)</span>
+                </div>
+                <div class="option-btn" data-value="1060000">
+                    106万円<br><span style="font-size:10px;">(大企業の社保の壁)</span>
+                </div>
+                <div class="option-btn" data-value="1300000">
+                    130万円<br><span style="font-size:10px;">(中小の社保の壁)</span>
+                </div>
+                <div class="option-btn" data-value="1780000" style="border-right: none;">
+                    178万円<br><span style="font-size:10px;">(新制度・議論中の壁)</span>
+                </div>
             </div>
-            <input type="number" id="limitInput" value="1060000" style="display:none;">
+            <input type="number" id="limitInput" value="1030000" style="display:none;">
         </div>
         
         <div class="input-group">
@@ -43,7 +52,7 @@
 
         <div class="section-guide" style="background: #fff3e0; border-color: #ffe0b2; color: #e65100; margin-top: 30px;">
             <strong>【今後の働き方の希望】</strong><br>
-            残りの期間、どれくらいのペースで働きたいかを入力してください。
+            残りの期間、どれくらいのペースで働きたいか（シフトの希望）を入力してください。
         </div>
 
         <div class="flex-row">
@@ -69,7 +78,9 @@
     <div id="calendar" class="card">
         <h2 class="card-title">📅 2. カレンダー</h2>
         <div class="section-guide">
-            日付を1回タップで基本時間入力、2回タップで個別修正が可能です。
+            <strong>【使い方】</strong><br>
+            ① 日付を1回タップ ＝ 基本時間をサクッと入力<br>
+            ② もう1回タップ ＝ その日の時間を個別に微調整
         </div>
 
         <button class="main-btn" id="btnOcrMock" style="background: white; color: var(--primary); border: 2px solid var(--primary); margin-bottom: 15px;">
@@ -107,8 +118,8 @@
     </div>
 
     <div id="tax" class="card">
-        <h2 class="card-title">💰 3. 税金・ボーナス診断</h2>
-        <div class="section-guide">今年の所得税の合計額をもとに還付金を診断します。</div>
+        <h2 class="card-title">💰 3. 還付金診断</h2>
+        <div class="section-guide">状況に合わせた「還付金」の診断を行います。</div>
 
         <div class="input-group">
             <label>現在の働き方は？ <span class="help-icon" data-help="status">?</span></label>
@@ -121,7 +132,7 @@
         <div class="input-group">
             <label>今年引かれた「所得税の合計額」 <span class="help-icon" data-help="tax">?</span></label>
             <button class="main-btn" id="btnOcrTaxMock" style="background: white; color: var(--success); border: 2px solid var(--success); margin-bottom: 10px; padding: 12px; font-size: 14px;">
-                📸 給与明細からAIで自動合計 (Beta)
+                📸 給与明細からAIで自動計算 (Beta)
             </button>
             <input type="number" id="taxTotalInput" placeholder="例: 12500">
         </div>
@@ -138,8 +149,8 @@
     <div id="ai" class="card">
         <h2 class="card-title">🤖 4. AI相談室</h2>
         <div class="section-guide" style="background:#f3e5f5; border-color:#e1bee7; color:#4a148c;">
-            <strong>【2026年最新AIコンサルタント】</strong><br>
-            入力データから「178万円の壁」と「社保の壁」のバランスをAIが分析します。
+            <strong>【AIコンサルタント】</strong><br>
+            これまでの入力データをもとに、あなた専用の働き方レポートをAIが作成します。
         </div>
         <div class="input-group">
             <input type="password" id="apiKey" placeholder="Gemini APIキーを入力 (AIzaSy...)">
@@ -148,7 +159,7 @@
         <button class="main-btn" id="btnAutoReport" style="background:#8e24aa; margin-bottom: 15px;">入力データからAIレポートを作成</button>
 
         <div class="ai-chat-box" id="chatBox">
-            <div class="msg ai">こんにちは！2026年度の新しい税制についてもお答えします。</div>
+            <div class="msg ai">ボタンを押してレポートを作成するか、自由に質問を入力してください。</div>
         </div>
         <div class="flex-row">
             <input type="text" id="chatInput" placeholder="質問を入力...">
@@ -156,24 +167,27 @@
         </div>
     </div>
 
-    <div class="footer-note">※2026年度最新税制準拠。詳細は公式サイトをご確認ください。</div>
+    <div class="footer-note">※本アプリは簡易診断用です。詳細は税務署等の公式サイトをご確認ください。</div>
 </div>
 
 <div id="helpModal" class="modal">
-    <div class="modal-content"><span class="close-btn" id="closeHelp">&times;</span><div id="helpText"></div></div>
+    <div class="modal-content">
+        <span class="close-btn" id="closeModal">&times;</span>
+        <div id="helpText" style="margin-top: 10px;"></div>
+    </div>
 </div>
 
 <div id="timeModal" class="modal">
     <div class="modal-content" style="max-width: 300px; text-align: center;">
-        <h3 id="timeModalDate" style="color:var(--primary);">〇日のシフト</h3>
+        <h3 id="timeModalDate" style="margin-top:0; color:var(--primary);">〇日のシフト時間</h3>
         <div class="spinner-ui" style="margin: 20px 0;">
             <button type="button" class="spin-btn minus" id="btnTimeMinus">－</button>
             <input type="number" id="dailyTimeInput" value="5" step="0.5">
             <button type="button" class="spin-btn plus" id="btnTimePlus">＋</button>
         </div>
         <div class="flex-row">
-            <button class="main-btn" id="btnSaveTime">保存</button>
-            <button class="main-btn" id="btnDeleteTime" style="background:var(--danger);">削除</button>
+            <button class="main-btn" id="btnSaveTime" style="margin-top:0;">保存</button>
+            <button class="main-btn" id="btnDeleteTime" style="margin-top:0; background:var(--danger);">シフト削除</button>
         </div>
     </div>
 </div>
